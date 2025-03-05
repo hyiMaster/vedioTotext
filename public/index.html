@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>视频翻译中文-Shelly Wang</title>
+    <!-- 使用免费CDN -->
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://apps.bdimg.com/libs/jquery/2.1.4/jquery.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Courier New', monospace;
+      }
+
+      body {
+        background-color: #0a0a0a;
+        color: #00ff00;
+        min-height: 100vh;
+        display: flex;
+      }
+
+      /* 左侧样式 */
+      .left-panel {
+        width: 40%;
+        padding: 20px;
+        border-right: 2px solid rgba(0, 255, 0, 0.3);
+      }
+
+      .video-container {
+        height: 70vh;
+        border: 3px solid #003300;
+        background: #000;
+        margin-bottom: 20px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      #videoPreview {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .video-controls {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      .url-input {
+        width: 100%;
+        padding: 12px;
+        background: #001100;
+        border: 1px solid #005500;
+        color: #00ff00;
+        margin-bottom: 15px;
+      }
+
+      /* 右侧样式 */
+      .right-panel {
+        width: 60%;
+        padding: 20px;
+        display: flex;
+        gap: 20px;
+      }
+
+      .result-box {
+        flex: 1;
+        background: #001100;
+        border: 2px solid #005500;
+        padding: 20px;
+        height: 70vh;
+        overflow-y: auto;
+        position: relative;
+      }
+
+      /* 加载动画 */
+      .loader {
+        border: 4px solid #003300;
+        border-top: 4px solid #00ff00;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        display: none;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: translate(-50%, -50%) rotate(0deg);
+        }
+        100% {
+          transform: translate(-50%, -50%) rotate(360deg);
+        }
+      }
+
+      /* 按钮样式 */
+      .cyber-button {
+        background: #002200;
+        border: 2px solid #00ff00;
+        color: #00ff00;
+        padding: 12px 24px;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+      }
+
+      .cyber-button:hover {
+        background: #00ff00;
+        color: #002200;
+        box-shadow: 0 0 15px #00ff00;
+      }
+
+      /* 打字机效果 */
+      .typing-effect {
+        border-right: 2px solid #00ff00;
+        animation: blink 0.5s infinite;
+      }
+
+      /* 新增下拉框样式 */
+      .cyber-select {
+        width: 100%;
+        padding: 12px;
+        margin: 10px 0;
+        background: #001100;
+        border: 2px solid #005500;
+        color: #00ff00;
+        appearance: none;
+        -webkit-appearance: none;
+        background-image: linear-gradient(45deg, transparent 50%, #00ff00 50%),
+          linear-gradient(135deg, #00ff00 50%, transparent 50%);
+        background-position: calc(100% - 15px) 50%, calc(100% - 10px) 50%;
+        background-size: 5px 5px, 5px 5px;
+        background-repeat: no-repeat;
+        text-transform: uppercase;
+        font-family: 'Courier New', monospace;
+      }
+
+      .cyber-select:focus {
+        outline: none;
+        box-shadow: 0 0 10px #00ff00;
+      }
+
+      /* 调整原有按钮容器的间距 */
+      .video-controls {
+        gap: 15px;
+        margin-top: 10px;
+      }
+
+      @keyframes blink {
+        50% {
+          border-color: transparent;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 左侧面板 -->
+    <div class="left-panel">
+      <div class="video-container">
+        <video id="videoPreview" controls></video>
+      </div>
+      <select class="cyber-select" id="languageSelect">
+        <option value="TMR">🎮 检测视频语言（默认为泰米尔）</option>
+        <option value="EN">🇺🇸 英语</option>
+        <option value="YD">🇮🇳 印地语</option>
+        <option value="TMR">🇯🇵 泰米尔</option>
+        <option value="KND">🇮🇳 坎纳达</option>
+        <option value="DNY">🇮🇳 东南亚（包含菲律宾、马来西亚、越南、泰语等）</option>
+        <option value="TLG">🇮🇳 泰泸固</option>
+        <option value="WLD">🇮🇳 乌拉地</option>
+        <option value="WRD">🇮🇳 乌尔都</option>
+      </select>
+      <input
+        type="text"
+        class="url-input"
+        id="urlChat"
+        placeholder="输入音频链接..."
+      />
+      <div class="video-controls">
+        <input type="file" id="videoUpload" accept="video/*" hidden />
+        <button
+          class="cyber-button"
+          onclick="document.getElementById('videoUpload').click()"
+        >
+          <i class="fas fa-upload"></i>
+          上传视频
+        </button>
+        <button class="cyber-button" onclick="startTranslation()">
+          <i class="fas fa-terminal"></i>
+          开始翻译
+        </button>
+      </div>
+    </div>
+
+    <!-- 右侧面板 -->
+    <div class="right-panel">
+      <div class="result-box" id="result1">
+        <div class="loader" id="loader1"></div>
+        <div id="content1"></div>
+      </div>
+      <div class="result-box" id="result2">
+        <div class="loader" id="loader2"></div>
+        <div id="content2"></div>
+      </div>
+    </div>
+
+    <script>
+      // 模拟翻译结果
+      const sampleResults = [
+        '系统初始化完成...\n开始分析视频流...\n检测到语音信号...\n正在转换文本...',
+        '翻译引擎已激活...\n语义分析中...\n上下文匹配完成...\n生成最终译文...',
+      ]
+      
+      //获取选择的源语言结果方法
+      function getSelectedLanguage() {
+        const selectedLanguage = document.getElementById('languageSelect').value
+        return selectedLanguage
+      }
+      
+
+      // 视频上传处理
+      document
+        .getElementById('videoUpload')
+        .addEventListener('change', function (e) {
+          const file = e.target.files[0]
+          if (file) {
+            const videoURL = URL.createObjectURL(file)
+            let formData = new FormData()
+            const fromLang = getSelectedLanguage();
+            formData.append('video', file)
+            formData.append('fromLang', fromLang)
+            document.getElementById('videoPreview').src = videoURL
+            document
+              .querySelectorAll('.loader')
+              .forEach((loader) => (loader.style.display = 'block'))
+            // 显示结果
+            sampleResults.forEach((text, index) => {
+              const target = document.getElementById(`content${index + 1}`)
+              typeWriter(target, text)
+            })
+            $.ajax({
+              url: '/upload', // 替换为你的上传 URL
+              type: 'POST',
+              data: formData,
+              contentType: false,
+              processData: false,
+              success: function (res) {
+                console.log(res, res.trans_result, res.trans_result[0])
+                let resData = [
+                  '识别结果：' + res.trans_result[0].src,
+                  '翻译结果：' + res.trans_result[0].dst,
+                ]
+                resData.forEach((text, index) => {
+                  const target = document.getElementById(`content${index + 1}`)
+                  typeWriter(target, text)
+                  target.style.color = '#00ff00'
+                })
+                document
+                  .querySelectorAll('.loader')
+                  .forEach((loader) => (loader.style.display = 'none'))
+              },
+              error: function (jqXHR, textStatus, errorThrown) {
+                let resData = ['识别结果：', '翻译结果：']
+                resData.forEach((text, index) => {
+                  const target = document.getElementById(`content${index + 1}`)
+                  typeWriter(target, '识别失败了')
+                  target.style.color = 'red'
+                })
+                document
+                  .querySelectorAll('.loader')
+                  .forEach((loader) => (loader.style.display = 'none'))
+              },
+            })
+          }
+        })
+      
+
+      // 打字机效果实现
+      function typeWriter(element, text, speed = 10) {
+        let i = 0
+        element.innerHTML = ''
+
+        function type() {
+          if (i < text.length) {
+            element.innerHTML += text.charAt(i)
+            i++
+            setTimeout(type, speed)
+          } else {
+            element.classList.remove('typing-effect')
+          }
+        }
+
+        element.classList.add('typing-effect')
+        type()
+      }
+
+      // 模拟API调用
+      async function startTranslation() {
+        const lang = getSelectedLanguage();
+        // 显示加载动画
+        document
+          .querySelectorAll('.loader')
+          .forEach((loader) => (loader.style.display = 'block'))
+        //获取输入内容
+        const inputText = document.getElementById('urlChat')
+        const fromLang = getSelectedLanguage();
+        $.ajax({
+          url: '/transcribe',
+          type: 'POST',
+          data: {
+            audioUrl: inputText.value,
+            fromLang: fromLang
+          },
+          success: function (res) {
+            let resData = [
+              '识别结果：' + res.trans_result[0].src,
+              '翻译结果：' + res.trans_result[0].dst,
+            ]
+            resData.forEach((text, index) => {
+              const target = document.getElementById(`content${index + 1}`)
+              typeWriter(target, text)
+              target.style.color = '#00ff00'
+            })
+            document
+              .querySelectorAll('.loader')
+              .forEach((loader) => (loader.style.display = 'none'))
+          },
+          error: function (jqXHR, textStatus, errorThrown) {
+            let resData = ['识别结果：', '翻译结果：']
+            resData.forEach((text, index) => {
+              const target = document.getElementById(`content${index + 1}`)
+              typeWriter(target, '识别失败了')
+              target.style.color = 'red'
+            })
+            document
+              .querySelectorAll('.loader')
+              .forEach((loader) => (loader.style.display = 'none'))
+          },
+        })
+      }
+
+      // 初始化暗黑主题
+      document.body.style.background =
+        'linear-gradient(45deg, #0a0a0a, #001100)'
+    </script>
+  </body>
+</html>
