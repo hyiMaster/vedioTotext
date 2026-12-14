@@ -9,7 +9,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "dependencies": {
     "@alicloud/nls-filetrans-2018-08-17": "^1.0.0",
     "assemblyai": "^4.9.0",

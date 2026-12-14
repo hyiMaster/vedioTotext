@@ -24,8 +24,8 @@ const storage = multer.diskStorage({
 const upload = multer({ storage });
 
 // 2. 百度翻译API配置（网页12/13）
-const BAIDU_APPID = rocess.env.BAIDU_APPID; // 替换为百度翻译API的APPID
-const BAIDU_KEY = rocess.env.BAIDU_KEY;     // 替换为百度翻译API的密钥
+const BAIDU_APPID = process.env.BAIDU_APPID; // 替换为百度翻译API的APPID
+const BAIDU_KEY = process.env.BAIDU_KEY;     // 替换为百度翻译API的密钥
 
 // 3. 路由定义
 app.post('/upload', upload.single('video'), async (req, res) => {
